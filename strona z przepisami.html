@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Kuchnia Kuby | Kategorie</title>
+    <link href="https://fonts.googleapis.com" rel="stylesheet">
+    <script src="https://unpkg.com"></script>
+    <style>
+        :root { --blue: #2563eb; --text: #333; --border: #eee; --bg-light: #f8fafc; }
+        body { font-family: 'Open Sans', sans-serif; background: #fff; margin: 0; color: var(--text); }
+
+        /* --- NAVBAR --- */
+        .navbar { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 10%; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; background: white; z-index: 1000;
+        }
+        .logo { font-weight: 800; color: var(--blue); font-size: 24px; text-transform: uppercase; cursor: pointer; }
+        .logo span { color: #1e293b; }
+        .btn-open { background: var(--blue); color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+        /* --- MENU TWORZENIA --- */
+        #creator { display: none; background: var(--bg-light); padding: 40px 10%; border-bottom: 3px solid var(--blue); }
+        .creator-card { background: white; max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-family: inherit; box-sizing: border-box; }
+        .btn-pub { background: var(--blue); color: white; border: none; padding: 15px; width: 100%; border-radius: 6px; font-weight: 700; cursor: pointer; }
+
+        /* --- ZAKŁADKI (KATEGORIE) --- */
+        .tabs { display: flex; justify-content: center; gap: 20px; padding: 30px 0; background: #fff; border-bottom: 1px solid #eee; }
+        .tab-btn { background: none; border: none; padding: 10px 20px; font-weight: 700; color: #888; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; }
+        .tab-btn.active { color: var(--blue); border-bottom: 3px solid var(--blue); }
+
+        /* --- PRZEPIS --- */
+        .main-container { max-width: 850px; margin: 40px auto; padding: 40px 20px; border-bottom: 1px solid #f0f0f0; }
+        .recipe-header { display: flex; gap: 30px; margin-bottom: 20px; }
+        .recipe-img { width: 160px; height: 160px; border-radius: 8px; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 50px; }
+        
+        .cat-tag { background: #eff6ff; color: var(--blue); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; display: inline-block; }
+        
+        .action-bar { display: flex; gap: 10px; margin: 20px 0; }
+        .btn-p { background: #fff; border: 1px solid #ddd; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+        .recipe-content { display: grid; grid-template-columns: 1fr 1.5fr; gap: 50px; margin-top: 30px; }
+        .ing-row { display: flex; padding: 12px 0; border-bottom: 1px solid #f8f8f8; font-size: 15px; }
+        .ing-row b { color: var(--blue); margin-right: 12px; width: 10px; }
+        
+        .step { display: flex; gap: 15px; margin-bottom: 25px; line-height: 1.6; }
+        .step-num { background: #1e293b; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; font-weight: 700; }
+
+        /* --- DRUKOWANIE POJEDYNCZO --- */
+        @media print {
+            .navbar, #creator, .tabs, .action-bar, hr, .btn-open { display: none !important; }
+            .main-container { display: none; margin: 0 !important; padding: 0 !important; width: 100% !important; border: none !important; }
+            .main-container.printing { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="logo">Kuchnia <span>Kuby</span></div>
+    <button class="btn-open" onclick="toggleCreator()">+ Stwórz przepis</button>
+</div>
+
+<div id="creator">
+    <div class="creator-card">
+        <h3 style="margin-top:0; color:var(--blue);">Nowy Przepis</h3>
+        <div class="row">
+            <input type="text" id="t" placeholder="Tytuł dania">
+            <select id="c">
+                <option value="Śniadanie">🍳 Śniadanie</option>
+                <option value="Obiad" selected>🍛 Obiad</option>
+                <option value="Kolacja">🥪 Kolacja</option>
+                <option value="Deser">🍰 Deser</option>
+            </select>
+        </div>
+        <textarea id="s" rows="3" placeholder="Składniki (jeden w linii)"></textarea>
+        <textarea id="p" rows="3" placeholder="Kroki przygotowania..."></textarea>
+        <button class="btn-pub" onclick="dodaj()">Udostępnij w Kuchni Kuby</button>
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="zmienFiltr('Wszystkie', this)">Wszystkie</button>
+    <button class="tab-btn" onclick="zmienFiltr('Śniadanie', this)">Śniadanie</button>
+    <button class="tab-btn" onclick="zmienFiltr('Obiad', this)">Obiad</button>
+    <button class="tab-btn" onclick="zmienFiltr('Kolacja', this)">Kolacja</button>
+    <button class="tab-btn" onclick="zmienFiltr('Deser', this)">Deser</button>
+</div>
+
+<div id="lista"></div>
+
+<script>
+    let aktualnyFiltr = 'Wszystkie';
+    lucide.createIcons();
+
+    function toggleCreator() {
+        const c = document.getElementById('creator');
+        c.style.display = (c.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function zmienFiltr(kat, btn) {
+        aktualnyFiltr = kat;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        odswiez();
+    }
+
+    function drukujPojedynczo(btn) {
+        const przepis = btn.closest('.main-container');
+        przepis.classList.add('printing');
+        window.print();
+        przepis.classList.remove('printing');
+    }
+
+    function odswiez() {
+        const dane = JSON.parse(localStorage.getItem('kuba_v5')) || [];
+        const kontener = document.getElementById('lista');
+        
+        const przefiltrowane = aktualnyFiltr === 'Wszystkie' ? dane : dane.filter(r => r.c === aktualnyFiltr);
+
+        kontener.innerHTML = przefiltrowane.map((r, i) => {
+            let emoji = "🥘";
+            if(r.c === "Śniadanie") emoji = "🍳";
+            if(r.c === "Deser") emoji = "🍰";
+            if(r.c === "Kolacja") emoji = "🌙";
+
+            return `
+            <div class="main-container">
+                <div class="recipe-header">
+                    <div class="recipe-img">${emoji}</div>
+                    <div>
+                        <span class="cat-tag">${r.c}</span>
+                        <h1 style="margin:0; font-size:32px; color:#1e293b;">${r.t}</h1>
+                        <p style="color:#888; font-size:13px; margin:5px 0;">Kuba @kuchnia_kuby</p>
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn-p" onclick="drukujPojedynczo(this)">
+                        <i data-lucide="printer" size="16"></i> Drukuj przepis
+                    </button>
+                    <button class="btn-p" style="color:#ef4444; border-color:#fee2e2;" onclick="usun(${dane.indexOf(r)})">
+                        <i data-lucide="trash-2" size="16"></i> Usuń
+                    </button>
+                </div>
+                <div class="recipe-content">
+                    <div>
+                        <h3 style="border-left:4px solid var(--blue); padding-left:12px;">Składniki</h3>
+                        ${r.s.split('\n').filter(l=>l).map(l => `<div class="ing-row"><b>1</b> ${l}</div>`).join('')}
+                    </div>
+                    <div>
+                        <h3 style="border-left:4px solid var(--blue); padding-left:12px;">Przygotowanie</h3>
+                        ${r.p.split('\n').filter(l=>l).map((l, j) => `
+                            <div class="step"><div class="step-num">${j+1}</div><div>${l}</div></div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+            `;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    function dodaj() {
+        const t = document.getElementById('t').value;
+        const c = document.getElementById('c').value;
+        const s = document.getElementById('s').value;
+        const p = document.getElementById('p').value;
+        if(!t || !s || !p) return alert("Kuba, wpisz wszystko!");
+        
+        const dane = JSON.parse(localStorage.getItem('kuba_v5')) || [];
+        dane.unshift({t, c, s, p});
+        localStorage.setItem('kuba_v5', JSON.stringify(dane));
+        
+        document.getElementById('t').value = '';
+        document.getElementById('s').value = '';
+        document.getElementById('p').value = '';
+        toggleCreator();
+        odswiez();
+    }
+
+    function usun(i) {
+        if(confirm("Usunąć ten przepis?")) {
+            const dane = JSON.parse(localStorage.getItem('kuba_v5'));
+            dane.splice(i, 1);
+            localStorage.setItem('kuba_v5', JSON.stringify(dane));
+            odswiez();
+        }
+    }
+
+    odswiez();
+</script>
+</body>
+</html>
